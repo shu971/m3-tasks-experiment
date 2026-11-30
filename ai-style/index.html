@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a1a">
-<title>TaskFlow AI ✨</title>
+<title>TaskFlow AI ✨ — 毎日を、もっとスマートに。</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* Deliberately packed with commonly cited "AI-generated UI" habits, for comparison. */
 :root{
@@ -22,7 +22,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans JP",system-ui,sans-serif;letter-spacing:-.02em;overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 
@@ -180,12 +180,12 @@ textarea.inp{min-height:90px;resize:none}
 <div id="app">
 
   <section class="view" id="v-tasks">
-    <div class="marquee" aria-hidden="true"><span>⚡ AI-powered prioritization&nbsp;&nbsp;•&nbsp;&nbsp;🚀 10x your output&nbsp;&nbsp;•&nbsp;&nbsp;🧠 Smart insights&nbsp;&nbsp;•&nbsp;&nbsp;🔒 Enterprise-grade security&nbsp;&nbsp;•&nbsp;&nbsp;✨ Built for the future of work&nbsp;&nbsp;•&nbsp;&nbsp;⚡ AI-powered prioritization&nbsp;&nbsp;•&nbsp;&nbsp;🚀 10x your output&nbsp;&nbsp;•&nbsp;&nbsp;🧠 Smart insights&nbsp;&nbsp;•&nbsp;&nbsp;🔒 Enterprise-grade security&nbsp;&nbsp;•&nbsp;&nbsp;✨ Built for the future of work&nbsp;&nbsp;•&nbsp;&nbsp;</span></div>
+    <div class="marquee" aria-hidden="true"><span>⚡ AIが優先順位を、自動で最適化&nbsp;&nbsp;•&nbsp;&nbsp;🚀 生産性を、10倍に&nbsp;&nbsp;•&nbsp;&nbsp;🧠 気づきを、データから&nbsp;&nbsp;•&nbsp;&nbsp;🔒 エンタープライズ級の、安心感&nbsp;&nbsp;•&nbsp;&nbsp;✨ 未来の働き方を、今ここに&nbsp;&nbsp;•&nbsp;&nbsp;⚡ AIが優先順位を、自動で最適化&nbsp;&nbsp;•&nbsp;&nbsp;🚀 生産性を、10倍に&nbsp;&nbsp;•&nbsp;&nbsp;🧠 気づきを、データから&nbsp;&nbsp;•&nbsp;&nbsp;🔒 エンタープライズ級の、安心感&nbsp;&nbsp;•&nbsp;&nbsp;✨ 未来の働き方を、今ここに&nbsp;&nbsp;•&nbsp;&nbsp;</span></div>
     <div class="hero">
-      <span class="pill">✨ New — Powered by AI</span>
+      <span class="pill">✨ NEW — AI搭載</span>
       <div class="eyebrow">Your Dashboard</div>
-      <h1>Supercharge<br>your day.</h1>
-      <p>Not just a to-do list. A productivity operating system — designed to help you work smarter, not harder. 🚀</p>
+      <h1>日々のタスクを、<br>これひとつで。</h1>
+      <p>ただのToDoリストじゃない。毎日を変える、生産性のOS。がんばるより、賢く。🚀</p>
       <div class="live"><i></i><span class="typing" id="typing"></span></div>
     </div>
     <div class="metrics">
@@ -205,10 +205,10 @@ textarea.inp{min-height:90px;resize:none}
 
   <section class="view" id="v-today">
     <div class="hero">
-      <span class="pill">🗓️ Today — Focus Mode</span>
+      <span class="pill">🗓️ TODAY — 集中モード</span>
       <div class="eyebrow">Daily Briefing</div>
-      <h1>Today,<br>reimagined.</h1>
-      <p>Every task — prioritized. Every minute — optimized. This isn't a list. It's a launchpad. 🌟</p>
+      <h1>今日を、<br>もっと自由に。</h1>
+      <p>やるべきことを、迷わずに。集中すべき瞬間を、逃さずに。これはリストじゃない。あなたの発射台。🌟</p>
     </div>
     <div class="metrics">
       <div class="metric"><div class="tile">🎯</div><div class="n" id="tLeft">0</div><div class="l">Remaining</div><span class="d">On track</span></div>
@@ -224,8 +224,8 @@ textarea.inp{min-height:90px;resize:none}
     <div class="hero">
       <span class="pill">⚙️ Preferences</span>
       <div class="eyebrow">Settings</div>
-      <h1>Make it<br>yours.</h1>
-      <p>Powerful customization — without the complexity. Your workflow, your rules. 💜</p>
+      <h1>あなたらしさを、<br>カタチに。</h1>
+      <p>シンプルなのに、パワフル。あなたのワークフローに、そっと寄り添う設計。💜</p>
     </div>
     <div class="sec-label">Personalization</div>
     <h2 class="sec-title">Fine-tune your <em>flow</em> ✨</h2>
@@ -263,8 +263,8 @@ textarea.inp{min-height:90px;resize:none}
 
 <div class="scrim" id="addModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="h-add">
   <div class="lab">✨ Quick capture</div>
-  <h2 id="h-add">Create something great 🚀</h2>
-  <p class="sub">Capture your next big idea — we'll handle the rest.</p>
+  <h2 id="h-add">アイデアを、カタチに。🚀</h2>
+  <p class="sub">思いついた瞬間を、逃さない。あとはAIにおまかせ。</p>
   <div class="field"><label for="aTitle">Task title</label><input class="inp" id="aTitle" placeholder="What's on your mind? 💭" autocomplete="off"><div class="hint">Pro tip: be specific — clarity is power. 💡</div></div>
   <div class="field"><label>Due date</label><div class="opts" id="aDue"></div></div>
   <div class="field"><label>Priority</label><div class="opts"><button class="opt" id="aPrio" aria-pressed="false">🔥 High priority</button></div></div>
@@ -313,7 +313,7 @@ function card(t){const dl=dueLabel(t.due),late=t.due!=null&&t.due<today0()&&!t.d
 const empty=(e,h,p)=>`<div class="empty"><div class="big">${e}</div><h3>${h}</h3><p>${p}</p></div>`;
 function renderTasks(){let l=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done)).sort((a,b)=>(a.due??1e15)-(b.due??1e15));
   if(filter==='all'&&settings.sink)l.sort((a,b)=>a.done-b.done);
-  $('#taskList').innerHTML=l.length?l.map(card).join(''):empty('🎉','Inbox zero — you crushed it!','Time to dream bigger. ✨');
+  $('#taskList').innerHTML=l.length?l.map(card).join(''):empty('🎉','すべて、完了。','最高の一日を、あなたに。✨');
   const open=tasks.filter(t=>!t.done).length;$('#mOpen').textContent=open;$('#mRate').textContent=(tasks.length?Math.round(100*(tasks.length-open)/tasks.length):0)+'%'}
 function renderToday(){const t=today0(),due=tasks.filter(x=>!x.done&&x.due!=null&&x.due<=t),dn=tasks.filter(x=>x.done&&x.doneAt>=t);
   $('#tLeft').textContent=due.length;$('#tDone').textContent=dn.length;$('#navDot').hidden=!due.length;
@@ -323,13 +323,13 @@ let tT;function toast(m,u){$('#toastMsg').textContent=m;const a=$('#toastAct');a
 function confetti(x,y){const c=['#8b5cf6','#22d3ee','#ec4899','#34d399','#fbbf24'];for(let i=0;i<26;i++){const e=document.createElement('i');e.className='confetti';
   e.style.cssText=`left:${x}px;top:${y}px;background:${c[i%5]};--x:${(Math.random()-.5)*260}px;--y:${-60+Math.random()*260}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function toggle(id,ev){const t=tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;t.doneAt=t.done?Date.now():null;persist();
-  if(t.done){confetti(ev?ev.clientX:innerWidth/2,ev?ev.clientY:innerHeight/2);toast('🎉 Amazing — task crushed!',()=>{t.done=false;t.doneAt=null;persist();renderAll()})}
+  if(t.done){confetti(ev?ev.clientX:innerWidth/2,ev?ev.clientY:innerHeight/2);toast('🎉 素晴らしい — タスク完了！',()=>{t.done=false;t.doneAt=null;persist();renderAll()})}
   setTimeout(renderAll,t.done?400:0)}
 function remove(id){const i=tasks.findIndex(x=>x.id===id);if(i<0)return;const[t]=tasks.splice(i,1);persist();renderAll();toast('💥 Task deleted',()=>{tasks.splice(i,0,t);persist();renderAll()})}
 document.addEventListener('click',e=>{const c=e.target.closest('.chk');if(c){toggle(c.closest('.card').dataset.id,e)}});
 $$('.tabs button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('.tabs button').forEach(x=>x.setAttribute('aria-checked',x===b));renderTasks()});
 /* typewriter */
-const msgs=['Welcome back 👋','AI is analyzing your tasks…','You\'re on fire today 🔥'];let mi=0,ci=0,del=false;
+const msgs=['おかえりなさい 👋','AIがタスクを分析中…','今日のあなた、最高です 🔥'];let mi=0,ci=0,del=false;
 (function type(){const m=msgs[mi];$('#typing').textContent=m.slice(0,ci);if(!del&&ci<m.length)ci++;else if(!del){del=true;return setTimeout(type,1400)}else if(ci>0)ci--;else{del=false;mi=(mi+1)%msgs.length}setTimeout(type,del?30:70)})();
 /* modals */
 let aDue='today',aPr=false;
@@ -338,7 +338,7 @@ $('#fab').onclick=()=>{$('#aTitle').value='';aDue='today';aPr=false;$('#aPrio').
 $('#aPrio').onclick=()=>{aPr=!aPr;$('#aPrio').setAttribute('aria-pressed',aPr)};
 $('#aCancel').onclick=()=>close('#addModal');
 $('#aSave').onclick=e=>{const v=$('#aTitle').value.trim();if(!v){$('#aTitle').focus();return}
-  tasks.push({id:uid(),title:v,note:'',due:dueFromKey(aDue),prio:aPr,done:false,doneAt:null,created:Date.now()});persist();close('#addModal');renderAll();confetti(innerWidth/2,innerHeight/2);toast('🚀 Task launched!')};
+  tasks.push({id:uid(),title:v,note:'',due:dueFromKey(aDue),prio:aPr,done:false,doneAt:null,created:Date.now()});persist();close('#addModal');renderAll();confetti(innerWidth/2,innerHeight/2);toast('🚀 新しい一歩を、踏み出しました。')};
 function confirmDlg(body,yes){$('#cBody').textContent=body;$('#cYes').onclick=()=>{close('#confirm');yes()};open('#confirm')}
 $('#cNo').onclick=()=>close('#confirm');
 $$('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('open')}));
