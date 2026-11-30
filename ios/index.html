@@ -13,28 +13,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
 <style>
-/* Accent carried over from the M3 build; backgrounds use iOS system grouped grays. */
+/* iOS system colors: blue accent, grouped grays. */
 :root{
-  --tint:#6750A4;--on-tint:#FFFFFF;
+  --tint:#007AFF;--on-tint:#FFFFFF;
   --bg:#F2F2F7;--cell:#FFFFFF;--cell-press:#E5E5EA;
-  --label:#1D1B20;--label2:rgba(29,27,32,.62);--label3:rgba(29,27,32,.32);
+  --label:#000000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
   --sep:rgba(60,60,67,.29);--fill:rgba(118,118,128,.12);
-  --red:#B3261E;--bar:rgba(249,249,249,.8);--overlay:rgba(0,0,0,.28);--thumb:#FFFFFF;
+  --red:#FF3B30;--bar:rgba(249,249,249,.8);--overlay:rgba(0,0,0,.28);--thumb:#FFFFFF;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
   --ease:cubic-bezier(.32,.72,0,1);
   --tab-h:62px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --tint:#D0BCFF;--on-tint:#381E72;--bg:#000000;--cell:#1C1C1E;--cell-press:#2C2C2E;
-  --label:#E6E0E9;--label2:rgba(230,224,233,.62);--label3:rgba(230,224,233,.3);
+  --tint:#0A84FF;--on-tint:#FFFFFF;--bg:#000000;--cell:#1C1C1E;--cell-press:#2C2C2E;
+  --label:#FFFFFF;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);
   --sep:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);
-  --red:#F2B8B5;--bar:rgba(30,30,30,.75);--overlay:rgba(0,0,0,.5);--thumb:#636366;color-scheme:dark}}
+  --red:#FF453A;--bar:rgba(30,30,30,.75);--overlay:rgba(0,0,0,.5);--thumb:#636366;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --tint:#D0BCFF;--on-tint:#381E72;--bg:#000000;--cell:#1C1C1E;--cell-press:#2C2C2E;
-  --label:#E6E0E9;--label2:rgba(230,224,233,.62);--label3:rgba(230,224,233,.3);
+  --tint:#0A84FF;--on-tint:#FFFFFF;--bg:#000000;--cell:#1C1C1E;--cell-press:#2C2C2E;
+  --label:#FFFFFF;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);
   --sep:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);
-  --red:#F2B8B5;--bar:rgba(30,30,30,.75);--overlay:rgba(0,0,0,.5);--thumb:#636366;color-scheme:dark}
+  --red:#FF453A;--bar:rgba(30,30,30,.75);--overlay:rgba(0,0,0,.5);--thumb:#636366;color-scheme:dark}
 
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -116,7 +116,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .task.done .t{color:var(--label2)}
 .task .meta{display:flex;gap:10px;color:var(--label2);margin-top:2px}
 .task .meta .over{color:var(--red)}
-.task .flag{color:#E8833A;font-size:18px}
+.task .flag{color:#FF9500;font-size:18px}
 .task .chev{color:var(--label3);font-size:20px;margin-right:-4px}
 
 /* content unavailable */
@@ -239,8 +239,8 @@ button{background:none;border:0;padding:0;cursor:pointer}
     </div></header>
     <h1 class="large large-title" id="t-today">今日</h1>
     <div class="cards">
-      <div class="card"><div class="top"><span class="badge" style="background:#6750A4"><span class="sym f">today</span></span><span class="n" id="stToday">0</span></div><span class="l">今日の残り</span></div>
-      <div class="card"><div class="top"><span class="badge" style="background:#7D5260"><span class="sym f">check</span></span><span class="n" id="stDone">0</span></div><span class="l">今日完了</span></div>
+      <div class="card"><div class="top"><span class="badge" style="background:#007AFF"><span class="sym f">today</span></span><span class="n" id="stToday">0</span></div><span class="l">今日の残り</span></div>
+      <div class="card"><div class="top"><span class="badge" style="background:#8E8E93"><span class="sym f">check</span></span><span class="n" id="stDone">0</span></div><span class="l">今日完了</span></div>
     </div>
     <div id="todayList"></div>
   </section>
@@ -253,12 +253,12 @@ button{background:none;border:0;padding:0;cursor:pointer}
     <h2 class="group-h footnote">表示</h2>
     <div class="group" style="--sep-inset:57px">
       <label class="row">
-        <span class="ico" style="background:#4F378B"><span class="sym f">dark_mode</span></span>
+        <span class="ico" style="background:#8E8E93"><span class="sym f">dark_mode</span></span>
         <span class="grow">ダークモード</span>
         <span class="switch"><input type="checkbox" role="switch" id="swDark"><span class="tr"></span><span class="th"></span></span>
       </label>
       <label class="row">
-        <span class="ico" style="background:#625B71"><span class="sym">swap_vert</span></span>
+        <span class="ico" style="background:#8E8E93"><span class="sym">swap_vert</span></span>
         <span class="grow">完了したタスクを下へ</span>
         <span class="switch"><input type="checkbox" role="switch" id="swSink" checked><span class="tr"></span><span class="th"></span></span>
       </label>
@@ -284,12 +284,12 @@ button{background:none;border:0;padding:0;cursor:pointer}
     </div>
     <div class="group" style="--sep-inset:57px">
       <label class="row">
-        <span class="ico" style="background:#6750A4"><span class="sym f">calendar_today</span></span>
+        <span class="ico" style="background:#007AFF"><span class="sym f">calendar_today</span></span>
         <span class="grow">期限</span>
         <span class="sel"><select id="dDue" aria-label="期限"></select><span class="sym">unfold_more</span></span>
       </label>
       <label class="row">
-        <span class="ico" style="background:#E8833A"><span class="sym f">flag</span></span>
+        <span class="ico" style="background:#FF9500"><span class="sym f">flag</span></span>
         <span class="grow">優先</span>
         <span class="switch"><input type="checkbox" role="switch" id="dPrio"><span class="tr"></span><span class="th"></span></span>
       </label>
@@ -322,12 +322,12 @@ button{background:none;border:0;padding:0;cursor:pointer}
     <div style="height:20px"></div>
     <div class="group" style="--sep-inset:57px">
       <label class="row">
-        <span class="ico" style="background:#6750A4"><span class="sym f">calendar_today</span></span>
+        <span class="ico" style="background:#007AFF"><span class="sym f">calendar_today</span></span>
         <span class="grow">期限</span>
         <span class="sel"><select id="aDue" aria-label="期限"></select><span class="sym">unfold_more</span></span>
       </label>
       <label class="row">
-        <span class="ico" style="background:#E8833A"><span class="sym f">flag</span></span>
+        <span class="ico" style="background:#FF9500"><span class="sym f">flag</span></span>
         <span class="grow">優先</span>
         <span class="switch"><input type="checkbox" role="switch" id="aPrio"><span class="tr"></span><span class="th"></span></span>
       </label>
