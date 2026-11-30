@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a1a">
+<title>TaskFlow AI ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Deliberately packed with commonly cited "AI-generated UI" habits, for comparison. */
+:root{
+  --bg:#0a0a1a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--border:rgba(255,255,255,.12);
+  --text:#f5f5ff;--muted:#8b8ba7;--faint:#5c5c78;
+  --purple:#8b5cf6;--violet:#a855f7;--indigo:#6366f1;--cyan:#22d3ee;--pink:#ec4899;--green:#34d399;--orange:#fb923c;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#6366f1 50%,#22d3ee 100%);
+  --grad2:linear-gradient(135deg,#ec4899,#8b5cf6);
+  --glow:0 0 24px rgba(139,92,246,.55),0 0 48px rgba(99,102,241,.25);
+  --bounce:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+
+/* decorative grid + glowing orbs */
+body::before{content:"";position:fixed;inset:0;z-index:-2;
+  background-image:linear-gradient(rgba(139,92,246,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.08) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:radial-gradient(ellipse at top,#000 30%,transparent 75%)}
+.orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 9s ease-in-out infinite alternate;pointer-events:none}
+.orb.a{width:320px;height:320px;background:#8b5cf6;top:-80px;left:-100px}
+.orb.b{width:260px;height:260px;background:#22d3ee;top:220px;right:-120px;animation-delay:-3s}
+.orb.c{width:300px;height:300px;background:#ec4899;bottom:-120px;left:20%;animation-delay:-6s;opacity:.35}
+@keyframes float{to{transform:translate(30px,40px) scale(1.15)}}
+
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 120px)}
+.view{display:none}.view.active{display:block;animation:pop .6s var(--bounce)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+
+/* marquee */
+.marquee{overflow:hidden;white-space:nowrap;border:1px solid var(--border);border-radius:999px;background:var(--card);margin-bottom:22px;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.marquee span{display:inline-block;padding:8px 0;font-size:11px;color:var(--muted);animation:scroll 22s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* hero */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:600;
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:1px solid transparent;box-shadow:var(--glow)}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--violet);margin:18px 0 6px}
+.hero h1{font-size:44px;line-height:1;font-weight:900;letter-spacing:-.06em;
+  background:linear-gradient(90deg,#fff,#c4b5fd 40%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.4}
+.typing{display:inline-block;border-right:2px solid var(--cyan);animation:blink .8s step-end infinite;white-space:nowrap;overflow:hidden}
+@keyframes blink{50%{border-color:transparent}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);margin-top:14px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+
+/* hero metrics: identical card grid with icon tiles above */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.metric{position:relative;padding:14px 12px;border-radius:24px;background:var(--card);border:1px solid var(--border);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 20px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);overflow:hidden;transition:transform .4s var(--bounce)}
+.metric:hover{transform:translateY(-6px) scale(1.04)}
+.metric::after{content:"";position:absolute;inset:-1px;border-radius:24px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.6}
+.tile{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:var(--grad);box-shadow:var(--glow);margin-bottom:12px}
+.metric .n{font-size:30px;font-weight:800;letter-spacing:-.05em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric .l{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--faint);margin-top:2px}
+.metric .d{display:inline-block;margin-top:8px;font-size:9px;font-weight:700;color:var(--green);background:rgba(52,211,153,.12);padding:3px 7px;border-radius:999px}
+
+/* section */
+.sec-label{font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);margin:28px 0 4px}
+.sec-title{font-size:22px;font-weight:800;letter-spacing:-.04em;margin-bottom:14px}
+.sec-title em{font-style:normal;background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--card);border:1px solid var(--border);margin-bottom:16px}
+.tabs button{flex:1;padding:9px 0;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);transition:all .4s var(--bounce)}
+.tabs button[aria-checked="true"]{background:var(--grad);color:#fff;box-shadow:var(--glow);transform:scale(1.05)}
+
+/* task cards: side-tab accent, nested cards, extreme radius, glass */
+.cards{display:flex;flex-direction:column;gap:14px}
+.card{position:relative;display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:28px;background:var(--card);border:1px solid var(--border);
+  border-left:4px solid var(--purple);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.35);
+  transition:transform .4s var(--bounce),box-shadow .3s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 20px 50px rgba(139,92,246,.35)}
+.card.prio{border-left-color:var(--pink)}
+.card.done{opacity:.45}
+.card.done .ttl{text-decoration:line-through}
+.chk{flex:none;width:28px;height:28px;border-radius:10px;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:14px;transition:all .4s var(--bounce)}
+.chk.on{background:var(--grad);border-color:transparent;box-shadow:var(--glow);transform:rotate(360deg)}
+.body{flex:1;min-width:0;text-decoration:none;color:inherit}
+.ttl{font-size:15px;font-weight:700;letter-spacing:-.03em}
+.inner{margin-top:10px;padding:10px 12px;border-radius:18px;background:var(--card2);border:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:10px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(139,92,246,.18);color:#c4b5fd;border:1px solid rgba(139,92,246,.35)}
+.chip.hot{background:rgba(236,72,153,.18);color:#f9a8d4;border-color:rgba(236,72,153,.4)}
+.chip.late{background:rgba(251,146,60,.18);color:#fdba74;border-color:rgba(251,146,60,.4)}
+.ai{font-size:10px;color:var(--faint);margin-top:8px}
+.arrow{align-self:center;color:var(--muted);transition:transform .3s var(--bounce)}
+.card:hover .arrow{transform:translateX(4px)}
+
+/* empty */
+.empty{text-align:center;padding:40px 20px;border-radius:32px;background:var(--card);border:1px dashed var(--border)}
+.empty .big{font-size:64px;animation:wiggle 2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.1)}}
+.empty h3{font-size:20px;font-weight:800;margin:10px 0 6px}
+.empty p{font-size:12px;color:var(--muted)}
+
+/* buttons */
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;
+  background:var(--grad);background-size:200% 200%;box-shadow:var(--glow);animation:shift 4s ease infinite;transition:transform .4s var(--bounce);position:relative;overflow:hidden}
+.cta:hover{transform:scale(1.06)}.cta:active{transform:scale(.94)}
+.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.8s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+@keyframes shift{50%{background-position:100% 50%}}
+.ghost{padding:12px 18px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:600}
+.danger{padding:12px 18px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#f43f5e,#ec4899);box-shadow:0 0 24px rgba(244,63,94,.5)}
+
+/* floating gradient FAB */
+.fab{position:fixed;z-index:30;right:max(20px,calc(50vw - 220px));bottom:calc(env(safe-area-inset-bottom) + 100px);width:64px;height:64px;border-radius:22px;
+  font-size:28px;color:#fff;background:var(--grad);box-shadow:var(--glow),0 10px 30px rgba(0,0,0,.5);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+
+/* floating glass nav */
+.nav{position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:4px;padding:8px;border-radius:999px;
+  background:rgba(20,20,40,.55);border:1px solid var(--border);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.6),var(--glow)}
+.nav a{display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;transition:all .4s var(--bounce)}
+.nav a[aria-current="page"]{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.nav .dot{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:pulse 1.6s infinite}
+
+/* settings: identical cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feature{padding:18px;border-radius:24px;background:var(--card);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.feature .tile{margin-bottom:14px}
+.feature h4{font-size:14px;font-weight:800;margin-bottom:6px}
+.feature p{font-size:11px;color:var(--faint);line-height:1.4;margin-bottom:12px}
+.sw{position:relative;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);transition:all .4s var(--bounce)}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .5s var(--bounce)}
+.sw.on{background:var(--grad);box-shadow:var(--glow)}.sw.on::after{transform:translateX(20px)}
+
+/* modal (bouncy, glass, glow) */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,5,20,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+.modal{width:100%;max-width:420px;max-height:90dvh;overflow:auto;padding:26px;border-radius:32px;background:rgba(25,22,50,.85);border:1px solid var(--border);box-shadow:var(--glow),0 30px 80px rgba(0,0,0,.6);transform:scale(.7) rotate(-3deg);transition:transform .6s var(--bounce)}
+.scrim.open .modal{transform:none}
+.modal .lab{font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan)}
+.modal h2{font-size:26px;font-weight:900;letter-spacing:-.05em;margin:6px 0 4px}
+.modal .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.field .hint{font-size:10px;color:var(--faint);margin-top:6px}
+.inp{width:100%;padding:14px 16px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.05);outline:none;font-size:14px;transition:box-shadow .3s}
+.inp:focus{box-shadow:var(--glow);border-color:var(--purple)}
+textarea.inp{min-height:90px;resize:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:12px;font-weight:600;transition:all .4s var(--bounce)}
+.opt[aria-pressed="true"]{background:var(--grad);border-color:transparent;box-shadow:var(--glow);transform:scale(1.06)}
+.row-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card)}
+.panel{padding:22px;border-radius:32px;background:var(--card);border:1px solid var(--border);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.panel .inner2{padding:18px;border-radius:24px;background:var(--card2);border:1px solid var(--border);margin-top:14px}
+
+/* toast + confetti */
+.toast{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;
+  padding:12px 12px 12px 18px;border-radius:999px;background:rgba(25,22,50,.9);border:1px solid var(--border);box-shadow:var(--glow);font-size:13px;font-weight:600;transition:transform .6s var(--bounce);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.toast button{padding:7px 12px;border-radius:999px;background:var(--grad);font-size:12px;font-weight:700}
+.confetti{position:fixed;z-index:70;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:fall 1.1s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<div id="app">
+
+  <section class="view" id="v-tasks">
+    <div class="marquee" aria-hidden="true"><span>⚡ AI-powered prioritization&nbsp;&nbsp;•&nbsp;&nbsp;🚀 10x your output&nbsp;&nbsp;•&nbsp;&nbsp;🧠 Smart insights&nbsp;&nbsp;•&nbsp;&nbsp;🔒 Enterprise-grade security&nbsp;&nbsp;•&nbsp;&nbsp;✨ Built for the future of work&nbsp;&nbsp;•&nbsp;&nbsp;⚡ AI-powered prioritization&nbsp;&nbsp;•&nbsp;&nbsp;🚀 10x your output&nbsp;&nbsp;•&nbsp;&nbsp;🧠 Smart insights&nbsp;&nbsp;•&nbsp;&nbsp;🔒 Enterprise-grade security&nbsp;&nbsp;•&nbsp;&nbsp;✨ Built for the future of work&nbsp;&nbsp;•&nbsp;&nbsp;</span></div>
+    <div class="hero">
+      <span class="pill">✨ New — Powered by AI</span>
+      <div class="eyebrow">Your Dashboard</div>
+      <h1>Supercharge<br>your day.</h1>
+      <p>Not just a to-do list. A productivity operating system — designed to help you work smarter, not harder. 🚀</p>
+      <div class="live"><i></i><span class="typing" id="typing"></span></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="tile">📋</div><div class="n" id="mOpen">0</div><div class="l">Active tasks</div><span class="d">↑ 12%</span></div>
+      <div class="metric"><div class="tile">🔥</div><div class="n" id="mRate">0%</div><div class="l">Completion</div><span class="d">↑ 8%</span></div>
+      <div class="metric"><div class="tile">⚡</div><div class="n">7</div><div class="l">Day streak</div><span class="d">↑ 3d</span></div>
+    </div>
+    <div class="sec-label">Workspace</div>
+    <h2 class="sec-title">Your <em>tasks</em> 🎯</h2>
+    <div class="tabs" role="radiogroup" aria-label="Filter">
+      <button role="radio" data-f="open" aria-checked="true">🚀 Active</button>
+      <button role="radio" data-f="done" aria-checked="false">✅ Done</button>
+      <button role="radio" data-f="all" aria-checked="false">🌐 All</button>
+    </div>
+    <div class="cards" id="taskList"></div>
+  </section>
+
+  <section class="view" id="v-today">
+    <div class="hero">
+      <span class="pill">🗓️ Today — Focus Mode</span>
+      <div class="eyebrow">Daily Briefing</div>
+      <h1>Today,<br>reimagined.</h1>
+      <p>Every task — prioritized. Every minute — optimized. This isn't a list. It's a launchpad. 🌟</p>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="tile">🎯</div><div class="n" id="tLeft">0</div><div class="l">Remaining</div><span class="d">On track</span></div>
+      <div class="metric"><div class="tile">✅</div><div class="n" id="tDone">0</div><div class="l">Completed</div><span class="d">↑ 24%</span></div>
+      <div class="metric"><div class="tile">🧠</div><div class="n">92</div><div class="l">Focus score</div><span class="d">AI ✨</span></div>
+    </div>
+    <div class="sec-label">Up next</div>
+    <h2 class="sec-title">What <em>matters</em> now ⚡</h2>
+    <div class="cards" id="todayList"></div>
+  </section>
+
+  <section class="view" id="v-settings">
+    <div class="hero">
+      <span class="pill">⚙️ Preferences</span>
+      <div class="eyebrow">Settings</div>
+      <h1>Make it<br>yours.</h1>
+      <p>Powerful customization — without the complexity. Your workflow, your rules. 💜</p>
+    </div>
+    <div class="sec-label">Personalization</div>
+    <h2 class="sec-title">Fine-tune your <em>flow</em> ✨</h2>
+    <div class="grid2">
+      <div class="feature"><div class="tile">🔃</div><h4>Smart Sort</h4><p>Completed tasks sink to the bottom — automatically.</p><button class="sw" id="swSink" aria-label="Smart Sort" role="switch"></button></div>
+      <div class="feature"><div class="tile">🧹</div><h4>Clean Sweep</h4><p>Remove completed tasks — instantly.</p><button class="ghost" id="clearDone">Clear 🗑️</button></div>
+      <div class="feature"><div class="tile">♻️</div><h4>Fresh Start</h4><p>Reset to sample data — in one tap.</p><button class="ghost" id="resetAll">Reset 🔄</button></div>
+      <div class="feature"><div class="tile">🤖</div><h4>AI Assistant</h4><p>Coming soon — the future of productivity is here.</p><button class="ghost" disabled>Soon 👀</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-detail">
+    <a class="back" href="#/tasks" id="backBtn">← Back to dashboard</a>
+    <div class="panel">
+      <span class="pill">📝 Task Details</span>
+      <div class="eyebrow">Edit mode</div>
+      <h2 class="sec-title" style="margin-bottom:0">Refine your <em>task</em> ✏️</h2>
+      <div class="inner2">
+        <div class="field"><label for="dTitle">Title</label><input class="inp" id="dTitle" autocomplete="off"></div>
+        <div class="field"><label for="dNote">Notes</label><textarea class="inp" id="dNote" placeholder="Add some context — AI will do the rest ✨"></textarea></div>
+        <div class="field"><label>Due date</label><div class="opts" id="dDue"></div></div>
+        <div class="field"><label>Priority</label><div class="opts"><button class="opt" id="dPrio" aria-pressed="false">🔥 High priority</button></div></div>
+      </div>
+      <div class="row-btns"><button class="danger" id="dDelete">Delete 🗑️</button><button class="cta" id="dToggle">Mark complete 🎉</button></div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="fab" aria-label="Add task">✨</button>
+<nav class="nav" aria-label="Main">
+  <a href="#/tasks" data-v="tasks">🏠 Home</a>
+  <a href="#/today" data-v="today">⚡ Today <span class="dot" id="navDot" hidden></span></a>
+  <a href="#/settings" data-v="settings">⚙️</a>
+</nav>
+
+<div class="scrim" id="addModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="h-add">
+  <div class="lab">✨ Quick capture</div>
+  <h2 id="h-add">Create something great 🚀</h2>
+  <p class="sub">Capture your next big idea — we'll handle the rest.</p>
+  <div class="field"><label for="aTitle">Task title</label><input class="inp" id="aTitle" placeholder="What's on your mind? 💭" autocomplete="off"><div class="hint">Pro tip: be specific — clarity is power. 💡</div></div>
+  <div class="field"><label>Due date</label><div class="opts" id="aDue"></div></div>
+  <div class="field"><label>Priority</label><div class="opts"><button class="opt" id="aPrio" aria-pressed="false">🔥 High priority</button></div></div>
+  <div class="row-btns"><button class="ghost" id="aCancel">Maybe later</button><button class="cta" id="aSave">Let's go 🚀</button></div>
+</div></div>
+
+<div class="scrim" id="confirm"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="lab">⚠️ Heads up</div>
+  <h2 id="cTitle">Are you sure? 🤔</h2>
+  <p class="sub" id="cBody"></p>
+  <div class="row-btns"><button class="ghost" id="cNo">Keep it 💜</button><button class="danger" id="cYes">Delete forever 💥</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden>Undo ↩️</button></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='m3tasks.v1',SKEY='m3tasks.settings',DAY=864e5;
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function sample(){const t=today0();return[
+  {id:uid(),title:'請求書を送る',note:'',due:t,prio:true,done:false,doneAt:null,created:Date.now()-5e5},
+  {id:uid(),title:'牛乳と卵を買う',note:'',due:t,prio:false,done:false,doneAt:null,created:Date.now()-4e5},
+  {id:uid(),title:'歯医者の予約',note:'午後なら空いている',due:t+DAY,prio:false,done:false,doneAt:null,created:Date.now()-3e5},
+  {id:uid(),title:'週次レポートを書く',note:'',due:t-DAY,prio:true,done:false,doneAt:null,created:Date.now()-2e5},
+  {id:uid(),title:'部屋の掃除',note:'',due:null,prio:false,done:true,doneAt:Date.now()-1e5,created:Date.now()-6e5}]}
+let tasks=load(KEY,null)||sample(),settings=Object.assign({sink:true},load(SKEY,{})),filter='open';
+const persist=()=>save(KEY,tasks);
+const DUE=[['none','🚫 None'],['today','⚡ Today'],['tomorrow','🌅 Tomorrow'],['week','📆 Next week']];
+const dueFromKey=k=>{const t=today0();return k==='today'?t:k==='tomorrow'?t+DAY:k==='week'?t+7*DAY:null};
+function keyFromDue(d){if(d==null)return'none';const t=today0();return d<=t?'today':d===t+DAY?'tomorrow':d===t+7*DAY?'week':'custom'}
+function dueLabel(d){if(d==null)return null;const n=Math.round((d-today0())/DAY);if(n===0)return'⚡ Today';if(n===1)return'🌅 Tomorrow';if(n<0)return`⏰ ${-n}d overdue`;const x=new Date(d);return`📆 ${x.getMonth()+1}/${x.getDate()}`}
+function opts(el,cur,on){el.innerHTML=DUE.map(([k,l])=>`<button class="opt" data-k="${k}" aria-pressed="${k===cur}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$$(`#${el.id} .opt`).forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)}}
+function card(t){const dl=dueLabel(t.due),late=t.due!=null&&t.due<today0()&&!t.done,chips=[];
+  if(dl)chips.push(`<span class="chip ${late?'late':''}">${dl}</span>`);if(t.prio)chips.push('<span class="chip hot">🔥 High</span>');if(t.note)chips.push('<span class="chip">📝 Notes</span>');
+  chips.push(`<span class="chip">🤖 AI score ${70+(t.title.length*7)%29}</span>`);
+  return `<div class="card${t.prio?' prio':''}${t.done?' done':''}" data-id="${t.id}">
+   <button class="chk${t.done?' on':''}" aria-label="Complete">${t.done?'✓':''}</button>
+   <a class="body" href="#/task/${t.id}"><div class="ttl">${esc(t.title)}</div><div class="inner">${chips.join('')}</div><div class="ai">✨ AI suggests: tackle this — while you're in the zone.</div></a>
+   <span class="arrow">→</span></div>`}
+const empty=(e,h,p)=>`<div class="empty"><div class="big">${e}</div><h3>${h}</h3><p>${p}</p></div>`;
+function renderTasks(){let l=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done)).sort((a,b)=>(a.due??1e15)-(b.due??1e15));
+  if(filter==='all'&&settings.sink)l.sort((a,b)=>a.done-b.done);
+  $('#taskList').innerHTML=l.length?l.map(card).join(''):empty('🎉','Inbox zero — you crushed it!','Time to dream bigger. ✨');
+  const open=tasks.filter(t=>!t.done).length;$('#mOpen').textContent=open;$('#mRate').textContent=(tasks.length?Math.round(100*(tasks.length-open)/tasks.length):0)+'%'}
+function renderToday(){const t=today0(),due=tasks.filter(x=>!x.done&&x.due!=null&&x.due<=t),dn=tasks.filter(x=>x.done&&x.doneAt>=t);
+  $('#tLeft').textContent=due.length;$('#tDone').textContent=dn.length;$('#navDot').hidden=!due.length;
+  $('#todayList').innerHTML=due.length||dn.length?[...due,...dn].map(card).join(''):empty('🌴','Nothing due — enjoy the vibes!','You deserve it. 💜')}
+function renderAll(){renderTasks();renderToday();if(route.v==='detail')renderDetail()}
+let tT;function toast(m,u){$('#toastMsg').textContent=m;const a=$('#toastAct');a.hidden=!u;a.onclick=()=>{u();$('#toast').classList.remove('show')};$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),3500)}
+function confetti(x,y){const c=['#8b5cf6','#22d3ee','#ec4899','#34d399','#fbbf24'];for(let i=0;i<26;i++){const e=document.createElement('i');e.className='confetti';
+  e.style.cssText=`left:${x}px;top:${y}px;background:${c[i%5]};--x:${(Math.random()-.5)*260}px;--y:${-60+Math.random()*260}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
+function toggle(id,ev){const t=tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;t.doneAt=t.done?Date.now():null;persist();
+  if(t.done){confetti(ev?ev.clientX:innerWidth/2,ev?ev.clientY:innerHeight/2);toast('🎉 Amazing — task crushed!',()=>{t.done=false;t.doneAt=null;persist();renderAll()})}
+  setTimeout(renderAll,t.done?400:0)}
+function remove(id){const i=tasks.findIndex(x=>x.id===id);if(i<0)return;const[t]=tasks.splice(i,1);persist();renderAll();toast('💥 Task deleted',()=>{tasks.splice(i,0,t);persist();renderAll()})}
+document.addEventListener('click',e=>{const c=e.target.closest('.chk');if(c){toggle(c.closest('.card').dataset.id,e)}});
+$$('.tabs button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('.tabs button').forEach(x=>x.setAttribute('aria-checked',x===b));renderTasks()});
+/* typewriter */
+const msgs=['Welcome back 👋','AI is analyzing your tasks…','You\'re on fire today 🔥'];let mi=0,ci=0,del=false;
+(function type(){const m=msgs[mi];$('#typing').textContent=m.slice(0,ci);if(!del&&ci<m.length)ci++;else if(!del){del=true;return setTimeout(type,1400)}else if(ci>0)ci--;else{del=false;mi=(mi+1)%msgs.length}setTimeout(type,del?30:70)})();
+/* modals */
+let aDue='today',aPr=false;
+const open=id=>$(id).classList.add('open'),close=id=>$(id).classList.remove('open');
+$('#fab').onclick=()=>{$('#aTitle').value='';aDue='today';aPr=false;$('#aPrio').setAttribute('aria-pressed','false');opts($('#aDue'),aDue,k=>aDue=k);open('#addModal');setTimeout(()=>$('#aTitle').focus(),200)};
+$('#aPrio').onclick=()=>{aPr=!aPr;$('#aPrio').setAttribute('aria-pressed',aPr)};
+$('#aCancel').onclick=()=>close('#addModal');
+$('#aSave').onclick=e=>{const v=$('#aTitle').value.trim();if(!v){$('#aTitle').focus();return}
+  tasks.push({id:uid(),title:v,note:'',due:dueFromKey(aDue),prio:aPr,done:false,doneAt:null,created:Date.now()});persist();close('#addModal');renderAll();confetti(innerWidth/2,innerHeight/2);toast('🚀 Task launched!')};
+function confirmDlg(body,yes){$('#cBody').textContent=body;$('#cYes').onclick=()=>{close('#confirm');yes()};open('#confirm')}
+$('#cNo').onclick=()=>close('#confirm');
+$$('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('open')}));
+/* detail */
+const cur=()=>tasks.find(t=>t.id===route.id);
+function renderDetail(){const t=cur();if(!t){location.hash='#/tasks';return}
+  if(document.activeElement!==$('#dTitle'))$('#dTitle').value=t.title;if(document.activeElement!==$('#dNote'))$('#dNote').value=t.note;
+  $('#dPrio').setAttribute('aria-pressed',t.prio);opts($('#dDue'),keyFromDue(t.due),k=>{t.due=dueFromKey(k);persist();renderTasks();renderToday()});
+  $('#dToggle').textContent=t.done?'Reopen ↩️':'Mark complete 🎉'}
+$('#dTitle').oninput=e=>{const t=cur(),v=e.target.value.trim();if(t&&v){t.title=v;persist()}};
+$('#dNote').oninput=e=>{const t=cur();if(t){t.note=e.target.value;persist()}};
+$('#dPrio').onclick=()=>{const t=cur();if(t){t.prio=!t.prio;persist();renderAll()}};
+$('#dToggle').onclick=e=>{const t=cur();if(t)toggle(t.id,e)};
+$('#dDelete').onclick=()=>{const t=cur();if(!t)return;confirmDlg(`"${t.title}" will be gone — forever. This action cannot be undone. (Just kidding — you can undo it.) 😅`,()=>{const id=t.id;location.hash='#/tasks';setTimeout(()=>remove(id),50)})};
+/* settings */
+const sw=$('#swSink');const paint=()=>{sw.classList.toggle('on',settings.sink);sw.setAttribute('aria-checked',settings.sink)};paint();
+sw.onclick=()=>{settings.sink=!settings.sink;save(SKEY,settings);paint();renderTasks()};
+$('#clearDone').onclick=()=>{const n=tasks.filter(t=>t.done).length;if(!n){toast('✨ Already spotless!');return}
+  confirmDlg(`${n} completed tasks will be swept away — instantly. 🧹`,()=>{const old=tasks;tasks=tasks.filter(t=>!t.done);persist();renderAll();toast(`🧹 ${n} tasks cleared`,()=>{tasks=old;persist();renderAll()})})};
+$('#resetAll').onclick=()=>confirmDlg('Start fresh — with sample data. Your current tasks will be replaced. 🔄',()=>{tasks=sample();persist();renderAll();toast('♻️ Fresh start!')});
+/* routing */
+let route={v:'tasks'};
+function parse(){const h=location.hash.replace(/^#\/?/,'').split('/');if(h[0]==='task'&&h[1])return{v:'detail',id:h[1]};return{v:['tasks','today','settings'].includes(h[0])?h[0]:'tasks'}}
+function go(){route=parse();$$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+route.v));
+  $$('.nav a').forEach(a=>{if(a.dataset.v===route.v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#fab').hidden=route.v==='detail'||route.v==='settings';if(route.v==='detail')renderDetail();scrollTo(0,0)}
+addEventListener('hashchange',go);renderAll();go();
+})();
+</script>
+</body>
+</html>
