@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3EDF7">
+<title>タスク</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+/* Palette carried over from the M3 build (seed #6750A4); structure follows iOS HIG. */
+:root{
+  --tint:#6750A4;--on-tint:#FFFFFF;
+  --bg:#F3EDF7;--cell:#FFFFFF;--cell-press:#E6E0E9;
+  --label:#1D1B20;--label2:rgba(29,27,32,.62);--label3:rgba(29,27,32,.32);
+  --sep:rgba(73,69,79,.34);--fill:rgba(118,112,128,.14);
+  --red:#B3261E;--bar:rgba(247,242,250,.78);--overlay:rgba(0,0,0,.28);--thumb:#FFFFFF;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --tab-h:62px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --tint:#D0BCFF;--on-tint:#381E72;--bg:#141218;--cell:#211F26;--cell-press:#36343B;
+  --label:#E6E0E9;--label2:rgba(230,224,233,.62);--label3:rgba(230,224,233,.3);
+  --sep:rgba(202,196,208,.18);--fill:rgba(202,196,208,.16);
+  --red:#F2B8B5;--bar:rgba(29,27,32,.72);--overlay:rgba(0,0,0,.5);--thumb:#4A4458;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --tint:#D0BCFF;--on-tint:#381E72;--bg:#141218;--cell:#211F26;--cell-press:#36343B;
+  --label:#E6E0E9;--label2:rgba(230,224,233,.62);--label3:rgba(230,224,233,.3);
+  --sep:rgba(202,196,208,.18);--fill:rgba(202,196,208,.16);
+  --red:#F2B8B5;--bar:rgba(29,27,32,.72);--overlay:rgba(0,0,0,.5);--thumb:#4A4458;color-scheme:dark}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:22px;letter-spacing:-.4px;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+input,textarea,select,button{font:inherit;color:inherit;letter-spacing:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{background:none;border:0;padding:0;cursor:pointer}
+.sym{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;line-height:1;font-size:22px;display:inline-block;font-variation-settings:"FILL" 0}
+.sym.f{font-variation-settings:"FILL" 1}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:8px}
+
+.large-title{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px}
+.subhead{font-size:15px;line-height:20px;letter-spacing:-.2px}
+.footnote{font-size:13px;line-height:18px;letter-spacing:-.1px;font-weight:400}
+
+#app{max-width:600px;margin:0 auto;min-height:100dvh;transition:transform .4s var(--ease),border-radius .4s}
+#app.behind{transform:scale(.94) translateY(8px);border-radius:12px;overflow:hidden}
+.view{display:none;padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 40px)}
+.view.active{display:block}
+.view.push-in{animation:pushIn .4s var(--ease)}
+.view.pop-in{animation:popIn .4s var(--ease)}
+@keyframes pushIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes popIn{from{transform:translateX(-30%);opacity:.6}to{transform:none;opacity:1}}
+
+/* navigation bar */
+.navbar{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top);border-bottom:.5px solid transparent;transition:background .2s,border-color .2s}
+.navbar.solid{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:var(--sep)}
+.nav-row{height:44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px}
+.inline-title{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+.navbar.solid .inline-title,.navbar.always .inline-title,.sheet .inline-title{opacity:1}
+.nav-l{justify-self:start;display:flex}.nav-r{justify-self:end;display:flex;gap:4px}
+.bar-btn{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--tint);padding:0 8px;border-radius:22px;text-decoration:none}
+.bar-btn .sym{font-size:24px}
+.bar-btn.back{padding-left:0}
+.bar-btn.back .sym{font-size:32px;margin-right:-6px}
+.bar-btn:active{opacity:.4}
+.bar-btn[disabled]{color:var(--label3);pointer-events:none}
+.bar-btn.bold{font-weight:600}
+.large{padding:2px 16px 8px}
+
+/* segmented control */
+.seg{position:relative;display:flex;margin:4px 16px 14px;height:32px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg button{flex:1;position:relative;z-index:1;font-size:13px;font-weight:500;letter-spacing:-.1px;border-radius:7px}
+.seg button[aria-checked="true"]{font-weight:600}
+.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;border-radius:7px;background:var(--thumb);
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .3s var(--ease)}
+
+/* inset grouped list */
+.group-h{padding:18px 32px 6px;color:var(--label2)}
+.group-f{padding:6px 32px 0;color:var(--label2)}
+.group{margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden;list-style:none;padding:0}
+.group + .group{margin-top:20px}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:var(--cell);text-align:left}
+.row::after{content:"";position:absolute;left:var(--sep-inset,16px);right:0;bottom:0;height:.5px;background:var(--sep)}
+.group > :last-child::after{display:none}
+.row.tap:active{background:var(--cell-press)}
+.row .grow{flex:1;min-width:0;padding:11px 0}
+.row.destructive{color:var(--red);justify-content:center;width:100%}
+.row.action{color:var(--tint);justify-content:center;width:100%}
+.row .ico{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.row .ico .sym{font-size:19px}
+
+/* task rows */
+.task{position:relative;overflow:hidden}
+.task::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:.5px;background:var(--sep);z-index:2}
+.group > .task:last-child::after{display:none}
+.task .swipe-del{position:absolute;top:0;bottom:0;right:0;width:88px;background:#E5484D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+.task .content{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;min-height:60px;background:var(--cell);transition:transform .3s var(--ease)}
+.task .content.dragging{transition:none}
+.task .content:active{background:var(--cell-press)}
+.circle{width:44px;height:44px;display:grid;place-items:center;flex:none;margin:-4px -6px}
+.circle > span{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--label3);display:grid;place-items:center;transition:all .2s var(--ease)}
+.circle .sym{font-size:18px;color:var(--on-tint);opacity:0;transform:scale(.3);transition:.25s var(--ease);font-weight:700}
+.circle[aria-checked="true"] > span{background:var(--tint);border-color:var(--tint)}
+.circle[aria-checked="true"] .sym{opacity:1;transform:none}
+.task .txt{flex:1;min-width:0;padding:10px 0;color:inherit;text-decoration:none}
+.task .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task.done .t{color:var(--label2)}
+.task .meta{display:flex;gap:10px;color:var(--label2);margin-top:2px}
+.task .meta .over{color:var(--red)}
+.task .flag{color:#E8833A;font-size:18px}
+.task .chev{color:var(--label3);font-size:20px;margin-right:-4px}
+
+/* content unavailable */
+.unavail{display:flex;flex-direction:column;align-items:center;text-align:center;padding:72px 40px;gap:6px}
+.unavail .sym{font-size:56px;color:var(--label3);margin-bottom:10px}
+.unavail h2{font-size:22px;line-height:28px;font-weight:700}
+.unavail p{color:var(--label2);font-size:15px;line-height:20px}
+.unavail button{margin-top:10px;color:var(--tint);min-height:44px}
+
+/* cards on Today */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 16px 4px}
+.card{background:var(--cell);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start}
+.card .badge{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.card .badge .sym{font-size:19px}
+.card .n{font-size:28px;line-height:32px;font-weight:700}
+.card .l{color:var(--label2);font-weight:600;font-size:15px}
+
+/* switch, tinted with the app accent (HIG allows replacing default green) */
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{position:absolute;inset:0;margin:0;opacity:0;z-index:1;cursor:pointer}
+.switch .tr{position:absolute;inset:0;border-radius:16px;background:var(--fill);transition:background .25s}
+.switch .th{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .3s var(--ease),width .2s}
+.switch input:checked ~ .tr{background:var(--tint)}
+.switch input:checked ~ .th{transform:translateX(20px)}
+.switch input:active ~ .th{width:33px}
+.switch input:checked:active ~ .th{transform:translateX(14px)}
+
+/* fields in rows */
+.row input[type=text],.row textarea{flex:1;border:0;background:none;outline:none;padding:11px 0;min-width:0;caret-color:var(--tint)}
+.row textarea{resize:none;min-height:88px}
+.row input::placeholder,.row textarea::placeholder{color:var(--label3)}
+.sel{position:relative;display:flex;align-items:center}
+.sel select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--label2);padding:11px 22px 11px 8px;outline:none;font-size:17px;text-align:right}
+.sel .sym{position:absolute;right:0;font-size:18px;color:var(--label3);pointer-events:none}
+
+/* floating tab bar */
+.tabbar{position:fixed;z-index:30;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;pointer-events:none}
+.tabbar nav{pointer-events:auto;display:flex;padding:4px;border-radius:32px;background:var(--bar);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 8px 32px rgba(0,0,0,.12),0 0 0 .5px var(--sep)}
+.tabbar a{width:96px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:var(--label);font-size:10px;font-weight:500;letter-spacing:0;position:relative}
+.tabbar a .sym{font-size:26px}
+.tabbar a[aria-current="page"]{color:var(--tint);background:var(--fill)}
+.tabbar a[aria-current="page"] .sym{font-variation-settings:"FILL" 1}
+.tabbar .bdg{position:absolute;top:4px;left:54px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5484D;color:#fff;font-size:12px;font-weight:600;line-height:18px;text-align:center}
+
+/* sheet */
+.overlay{position:fixed;inset:0;z-index:40;background:var(--overlay);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.overlay.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:41;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;height:calc(100dvh - env(safe-area-inset-top) - 24px);
+  background:var(--bg);border-radius:12px 12px 0 0;transform:translateY(105%);transition:transform .45s var(--ease);
+  display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.show{transform:none}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:6px auto 0;touch-action:none;cursor:grab}
+.sheet .body{overflow:auto;padding:8px 0 24px}
+
+/* action sheet */
+#asOverlay{z-index:50}
+.asheet{position:fixed;z-index:51;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:584px;margin:0 auto;
+  transform:translateY(130%);transition:transform .4s var(--ease);display:flex;flex-direction:column;gap:8px}
+.asheet.show{transform:none}
+.asheet .box{background:color-mix(in srgb,var(--cell) 88%,transparent);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-radius:14px;overflow:hidden}
+.asheet .msg{padding:14px 16px;text-align:center;color:var(--label2);border-bottom:.5px solid var(--sep)}
+.asheet .msg b{display:block;font-weight:600;margin-bottom:2px}
+.asheet button{display:block;width:100%;height:57px;font-size:20px;color:var(--tint);letter-spacing:.2px}
+.asheet button:active{background:var(--cell-press)}
+.asheet .destr{color:#E5484D}
+.asheet .cancel{background:var(--cell);border-radius:14px;font-weight:600}
+
+/* undo capsule */
+.capsule{position:fixed;z-index:35;left:50%;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 24px);
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.35s var(--ease);
+  display:flex;align-items:center;gap:4px;padding:0 6px 0 16px;height:44px;border-radius:22px;white-space:nowrap;
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 8px 32px rgba(0,0,0,.14),0 0 0 .5px var(--sep);font-size:15px}
+.capsule.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.capsule button{color:var(--tint);font-weight:600;padding:0 10px;height:44px}
+
+/* pull-down menu */
+#menuCatch{position:fixed;inset:0;z-index:44;display:none}
+.menu{position:fixed;z-index:45;min-width:230px;background:color-mix(in srgb,var(--cell) 90%,transparent);
+  -webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-radius:13px;box-shadow:0 10px 40px rgba(0,0,0,.2);
+  overflow:hidden;transform-origin:top right;transform:scale(.6);opacity:0;pointer-events:none;transition:.3s var(--ease)}
+.menu.show{transform:none;opacity:1;pointer-events:auto}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 16px 0 12px;text-align:left}
+.menu button + button{border-top:.5px solid var(--sep)}
+.menu button:active{background:var(--cell-press)}
+.menu .ck{width:20px;font-size:18px;visibility:hidden}
+.menu button[aria-checked="true"] .ck{visibility:visible}
+.menu .grow{flex:1}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="view" id="v-tasks" aria-labelledby="t-tasks">
+    <header class="navbar"><div class="nav-row">
+      <div class="nav-l"></div>
+      <div class="inline-title" aria-hidden="true">タスク</div>
+      <div class="nav-r">
+        <button class="bar-btn" id="sortBtn" aria-label="並べ替え" aria-haspopup="menu"><span class="sym">swap_vert</span></button>
+        <button class="bar-btn" id="addBtn" aria-label="タスクを追加"><span class="sym">add</span></button>
+      </div>
+    </div></header>
+    <h1 class="large large-title" id="t-tasks">タスク</h1>
+    <div class="seg" role="radiogroup" aria-label="表示">
+      <span class="thumb"></span>
+      <button role="radio" data-f="open" aria-checked="true">未完了</button>
+      <button role="radio" data-f="done" aria-checked="false">完了</button>
+      <button role="radio" data-f="all" aria-checked="false">すべて</button>
+    </div>
+    <div id="taskList"></div>
+  </section>
+
+  <section class="view" id="v-today" aria-labelledby="t-today">
+    <header class="navbar"><div class="nav-row">
+      <div class="nav-l"></div><div class="inline-title" aria-hidden="true">今日</div><div class="nav-r"></div>
+    </div></header>
+    <h1 class="large large-title" id="t-today">今日</h1>
+    <div class="cards">
+      <div class="card"><div class="top"><span class="badge" style="background:#6750A4"><span class="sym f">today</span></span><span class="n" id="stToday">0</span></div><span class="l">今日の残り</span></div>
+      <div class="card"><div class="top"><span class="badge" style="background:#7D5260"><span class="sym f">check</span></span><span class="n" id="stDone">0</span></div><span class="l">今日完了</span></div>
+    </div>
+    <div id="todayList"></div>
+  </section>
+
+  <section class="view" id="v-settings" aria-labelledby="t-settings">
+    <header class="navbar"><div class="nav-row">
+      <div class="nav-l"></div><div class="inline-title" aria-hidden="true">設定</div><div class="nav-r"></div>
+    </div></header>
+    <h1 class="large large-title" id="t-settings">設定</h1>
+    <h2 class="group-h footnote">表示</h2>
+    <div class="group" style="--sep-inset:57px">
+      <label class="row">
+        <span class="ico" style="background:#4F378B"><span class="sym f">dark_mode</span></span>
+        <span class="grow">ダークモード</span>
+        <span class="switch"><input type="checkbox" role="switch" id="swDark"><span class="tr"></span><span class="th"></span></span>
+      </label>
+      <label class="row">
+        <span class="ico" style="background:#625B71"><span class="sym">swap_vert</span></span>
+        <span class="grow">完了したタスクを下へ</span>
+        <span class="switch"><input type="checkbox" role="switch" id="swSink" checked><span class="tr"></span><span class="th"></span></span>
+      </label>
+    </div>
+    <p class="group-f footnote">「すべて」を表示しているときに適用されます。</p>
+    <h2 class="group-h footnote">データ</h2>
+    <div class="group">
+      <button class="row tap destructive" id="clearDone">完了したタスクを削除</button>
+      <button class="row tap action" id="resetAll">サンプルデータに戻す</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-detail" aria-labelledby="t-detail">
+    <header class="navbar always"><div class="nav-row">
+      <div class="nav-l"><a class="bar-btn back" href="#/tasks" id="backBtn"><span class="sym">chevron_left</span><span id="backLabel">タスク</span></a></div>
+      <h1 class="inline-title" id="t-detail">詳細</h1>
+      <div class="nav-r"></div>
+    </div></header>
+    <div style="height:16px"></div>
+    <div class="group">
+      <div class="row"><input type="text" id="dTitle" placeholder="タイトル" aria-label="タイトル" autocomplete="off"></div>
+      <div class="row"><textarea id="dNote" placeholder="メモ" aria-label="メモ" rows="3"></textarea></div>
+    </div>
+    <div class="group" style="--sep-inset:57px">
+      <label class="row">
+        <span class="ico" style="background:#6750A4"><span class="sym f">calendar_today</span></span>
+        <span class="grow">期限</span>
+        <span class="sel"><select id="dDue" aria-label="期限"></select><span class="sym">unfold_more</span></span>
+      </label>
+      <label class="row">
+        <span class="ico" style="background:#E8833A"><span class="sym f">flag</span></span>
+        <span class="grow">優先</span>
+        <span class="switch"><input type="checkbox" role="switch" id="dPrio"><span class="tr"></span><span class="th"></span></span>
+      </label>
+    </div>
+    <div class="group"><button class="row tap action" id="dToggle">完了にする</button></div>
+    <div class="group"><button class="row tap destructive" id="dDelete">タスクを削除</button></div>
+  </section>
+</div>
+
+<div class="tabbar">
+  <nav aria-label="メイン">
+    <a href="#/tasks" data-v="tasks"><span class="sym">checklist</span>タスク<span class="bdg" id="bdgTasks" hidden></span></a>
+    <a href="#/today" data-v="today"><span class="sym">today</span>今日<span class="bdg" id="bdgToday" hidden></span></a>
+    <a href="#/settings" data-v="settings"><span class="sym">settings</span>設定</a>
+  </nav>
+</div>
+
+<div class="overlay" id="sheetOverlay"></div>
+<div class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="t-add" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="nav-row">
+    <div class="nav-l"><button class="bar-btn" id="aCancel">キャンセル</button></div>
+    <h2 class="inline-title" id="t-add">新しいタスク</h2>
+    <div class="nav-r"><button class="bar-btn bold" id="aSave" disabled>追加</button></div>
+  </div>
+  <div class="body">
+    <div class="group">
+      <div class="row"><input type="text" id="aTitle" placeholder="タイトル" aria-label="タイトル" maxlength="80" autocomplete="off" enterkeyhint="done"></div>
+    </div>
+    <div style="height:20px"></div>
+    <div class="group" style="--sep-inset:57px">
+      <label class="row">
+        <span class="ico" style="background:#6750A4"><span class="sym f">calendar_today</span></span>
+        <span class="grow">期限</span>
+        <span class="sel"><select id="aDue" aria-label="期限"></select><span class="sym">unfold_more</span></span>
+      </label>
+      <label class="row">
+        <span class="ico" style="background:#E8833A"><span class="sym f">flag</span></span>
+        <span class="grow">優先</span>
+        <span class="switch"><input type="checkbox" role="switch" id="aPrio"><span class="tr"></span><span class="th"></span></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="asOverlay"></div>
+<div class="asheet" id="asheet" role="dialog" aria-modal="true" aria-labelledby="asTitle" aria-hidden="true">
+  <div class="box">
+    <div class="msg footnote"><b id="asTitle"></b><span id="asBody"></span></div>
+    <button class="destr" id="asYes"></button>
+  </div>
+  <button class="cancel" id="asNo">キャンセル</button>
+</div>
+
+<div id="menuCatch"></div>
+<div class="menu" id="sortMenu" role="menu" aria-label="並べ替え">
+  <button role="menuitemradio" data-s="due" aria-checked="true"><span class="sym ck">check</span><span class="grow">期限順</span><span class="sym">event</span></button>
+  <button role="menuitemradio" data-s="new" aria-checked="false"><span class="sym ck">check</span><span class="grow">作成日が新しい順</span><span class="sym">schedule</span></button>
+</div>
+
+<div class="capsule" id="capsule" role="status" aria-live="polite"><span id="capMsg"></span><button id="capAct" hidden>取り消す</button></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='m3tasks.v1', SKEY='m3tasks.settings', DAY=864e5;
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function sample(){const t=today0();return[
+  {id:uid(),title:'請求書を送る',note:'',due:t,prio:true,done:false,doneAt:null,created:Date.now()-5e5},
+  {id:uid(),title:'牛乳と卵を買う',note:'',due:t,prio:false,done:false,doneAt:null,created:Date.now()-4e5},
+  {id:uid(),title:'歯医者の予約',note:'午後なら空いている',due:t+DAY,prio:false,done:false,doneAt:null,created:Date.now()-3e5},
+  {id:uid(),title:'週次レポートを書く',note:'',due:t-DAY,prio:true,done:false,doneAt:null,created:Date.now()-2e5},
+  {id:uid(),title:'部屋の掃除',note:'',due:null,prio:false,done:true,doneAt:Date.now()-1e5,created:Date.now()-6e5},
+]}
+let tasks=load(KEY,null)||sample();
+let settings=Object.assign({dark:null,sink:true},load(SKEY,{}));
+let filter='open', sortMode='due';
+const persist=()=>save(KEY,tasks);
+
+function applyTheme(){
+  if(settings.dark===null)delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=settings.dark?'dark':'light';
+  const dark=settings.dark??matchMedia('(prefers-color-scheme: dark)').matches;
+  $('#swDark').checked=dark;
+  document.querySelector('meta[name=theme-color]').content=dark?'#141218':'#F3EDF7';
+}
+
+const DUE_OPTS=[['none','なし'],['today','今日'],['tomorrow','明日'],['week','来週']];
+const dueFromKey=k=>{const t=today0();return k==='today'?t:k==='tomorrow'?t+DAY:k==='week'?t+7*DAY:null};
+function keyFromDue(d){if(d==null)return'none';const t=today0();return d<=t?'today':d===t+DAY?'tomorrow':d===t+7*DAY?'week':'custom'}
+function dueLabel(d){if(d==null)return null;const diff=Math.round((d-today0())/DAY);
+  if(diff===0)return'今日';if(diff===1)return'明日';if(diff===-1)return'昨日';const x=new Date(d);return`${x.getMonth()+1}月${x.getDate()}日`}
+function fillSelect(sel,cur,d){sel.innerHTML=DUE_OPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+
+  (cur==='custom'?`<option value="custom">${dueLabel(d)}</option>`:'');sel.value=cur}
+
+function rowHTML(t){
+  const dl=dueLabel(t.due), over=t.due!=null&&t.due<today0()&&!t.done, meta=[];
+  if(dl)meta.push(`<span class="${over?'over':''}">${dl}</span>`);
+  if(t.note)meta.push('<span>メモあり</span>');
+  return `<li class="task${t.done?' done':''}" data-id="${t.id}">
+    <button class="swipe-del" tabindex="-1" data-act="del">削除</button>
+    <div class="content">
+      <button class="circle" role="checkbox" aria-checked="${t.done}" aria-label="${esc(t.title)}を完了"><span><span class="sym">check</span></span></button>
+      <a class="txt" href="#/task/${t.id}"><span class="t">${esc(t.title)}</span>${meta.length?`<span class="meta subhead">${meta.join('')}</span>`:''}</a>
+      ${t.prio&&!t.done?'<span class="sym f flag" aria-label="優先">flag</span>':''}
+      <span class="sym chev" aria-hidden="true">chevron_right</span>
+    </div></li>`}
+function sorter(a,b){
+  if(sortMode==='due'){const ad=a.due??Infinity,bd=b.due??Infinity;if(ad!==bd)return ad-bd;if(a.prio!==b.prio)return b.prio-a.prio;return a.created-b.created}
+  return b.created-a.created}
+const unavail=(icon,title,body,btn)=>`<section class="unavail" aria-labelledby="u-${icon}"><span class="sym">${icon}</span>
+  <h2 id="u-${icon}">${title}</h2><p>${body}</p>${btn||''}</section>`;
+
+function renderTasks(){
+  let list=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done)).sort(sorter);
+  if(filter==='all'&&settings.sink)list.sort((a,b)=>a.done-b.done);
+  $('#taskList').innerHTML=!list.length
+    ?(filter==='done'?unavail('task_alt','完了したタスクはありません','完了にしたタスクがここに表示されます。')
+      :unavail('checklist','タスクはありません','右上の＋から追加できます。','<button data-act="add">タスクを追加</button>'))
+    :`<ul class="group">${list.map(rowHTML).join('')}</ul>`;
+}
+function renderToday(){
+  const t=today0(), due=tasks.filter(x=>!x.done&&x.due!=null&&x.due<=t).sort(sorter), dt=tasks.filter(x=>x.done&&x.doneAt>=t);
+  $('#stToday').textContent=due.length;$('#stDone').textContent=dt.length;
+  let h='';
+  if(due.length)h+=`<h2 class="group-h footnote">期限が今日まで</h2><ul class="group">${due.map(rowHTML).join('')}</ul>`;
+  if(dt.length)h+=`<h2 class="group-h footnote">今日完了</h2><ul class="group">${dt.map(rowHTML).join('')}</ul>`;
+  $('#todayList').innerHTML=h||unavail('wb_sunny','今日のタスクはありません','期限を「今日」にしたタスクがここに表示されます。');
+}
+function renderBadges(){
+  const set=(el,n)=>{el.hidden=!n;el.textContent=n>99?'99+':n};
+  set($('#bdgTasks'),tasks.filter(t=>!t.done).length);
+  set($('#bdgToday'),tasks.filter(t=>!t.done&&t.due!=null&&t.due<=today0()).length);
+}
+function renderAll(){renderTasks();renderToday();renderBadges();if(route.v==='detail')renderDetail()}
+
+let capT;
+function capsule(msg,undo){$('#capMsg').textContent=msg;const a=$('#capAct');a.hidden=!undo;a.onclick=()=>{undo();hideCap()};
+  $('#capsule').classList.add('show');clearTimeout(capT);capT=setTimeout(hideCap,4000)}
+function hideCap(){$('#capsule').classList.remove('show')}
+
+function toggle(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  t.done=!t.done;t.doneAt=t.done?Date.now():null;persist();
+  $$(`.task[data-id="${id}"] .circle`).forEach(c=>c.setAttribute('aria-checked',t.done));
+  if(t.done)capsule('完了にしました',()=>{t.done=false;t.doneAt=null;persist();renderAll()});
+  setTimeout(renderAll,t.done?350:0);
+}
+function remove(id){
+  const i=tasks.findIndex(x=>x.id===id);if(i<0)return;const[t]=tasks.splice(i,1);persist();renderAll();
+  capsule('削除しました',()=>{tasks.splice(i,0,t);persist();renderAll()})}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.circle');if(c){toggle(c.closest('.task').dataset.id);return}
+  const d=e.target.closest('[data-act=del]');if(d){remove(d.closest('.task').dataset.id);return}
+  if(e.target.closest('[data-act=add]'))openSheet();
+});
+
+/* swipe to delete */
+let sw=null;
+function closeSwipes(except){$$('.task .content').forEach(c=>{if(c!==except)c.style.transform=''})}
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.task .content');if(!c){if(!e.target.closest('.swipe-del'))closeSwipes();return}
+  if(e.target.closest('.circle'))return;
+  sw={c,x:e.clientX,y:e.clientY,base:c.style.transform?-88:0,dx:0,active:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.active){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){sw.active=true;sw.c.classList.add('dragging');closeSwipes(sw.c)}else if(Math.abs(dy)>10){sw=null;return}else return}
+  sw.dx=Math.min(0,Math.max(-150,sw.base+dx));sw.c.style.transform=`translateX(${sw.dx}px)`;
+});
+document.addEventListener('pointerup',()=>{
+  if(!sw)return;const s=sw;sw=null;if(!s.active)return;
+  s.c.classList.remove('dragging');
+  if(s.dx<-140){remove(s.c.closest('.task').dataset.id);return}
+  s.c.style.transform=s.dx<-44?'translateX(-88px)':'';
+  s.c.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()},{capture:true,once:true});
+});
+
+/* segmented control */
+function placeThumb(){const bs=$$('.seg button'),i=bs.findIndex(b=>b.getAttribute('aria-checked')==='true'),th=$('.seg .thumb');
+  th.style.width=`calc((100% - 4px) / ${bs.length})`;th.style.transform=`translateX(${i*100}%)`}
+$$('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('.seg button').forEach(x=>x.setAttribute('aria-checked',x===b));placeThumb();renderTasks()});
+$('.seg').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const bs=$$('.seg button');let i=bs.findIndex(b=>b.getAttribute('aria-checked')==='true');i=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[i].click();bs[i].focus()});
+placeThumb();
+
+/* sort menu */
+function openMenu(){const r=$('#sortBtn').getBoundingClientRect(),m=$('#sortMenu');
+  m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.classList.add('show');$('#menuCatch').style.display='block'}
+function closeMenu(){$('#sortMenu').classList.remove('show');$('#menuCatch').style.display='none'}
+$('#sortBtn').onclick=openMenu;$('#menuCatch').onclick=closeMenu;
+$$('#sortMenu button').forEach(b=>b.onclick=()=>{sortMode=b.dataset.s;$$('#sortMenu button').forEach(x=>x.setAttribute('aria-checked',x===b));closeMenu();renderAll()});
+
+/* add sheet */
+let lastFocus;
+function openSheet(){
+  lastFocus=document.activeElement;$('#aTitle').value='';$('#aSave').disabled=true;$('#aPrio').checked=false;fillSelect($('#aDue'),'today');
+  $('#app').classList.add('behind');$('#sheetOverlay').classList.add('show');const s=$('#addSheet');s.classList.add('show');s.setAttribute('aria-hidden','false');
+  setTimeout(()=>$('#aTitle').focus(),350)}
+function closeSheet(){$('#app').classList.remove('behind');$('#sheetOverlay').classList.remove('show');const s=$('#addSheet');s.classList.remove('show');s.setAttribute('aria-hidden','true');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$('#addBtn').onclick=openSheet;$('#aCancel').onclick=closeSheet;$('#sheetOverlay').onclick=closeSheet;
+$('#aTitle').oninput=e=>$('#aSave').disabled=!e.target.value.trim();
+$('#aTitle').onkeydown=e=>{if(e.key==='Enter'&&!$('#aSave').disabled)$('#aSave').click()};
+$('#aSave').onclick=()=>{
+  const title=$('#aTitle').value.trim();if(!title)return;
+  tasks.push({id:uid(),title,note:'',due:dueFromKey($('#aDue').value),prio:$('#aPrio').checked,done:false,doneAt:null,created:Date.now()});
+  persist();if(filter==='done'){filter='open';$$('.seg button').forEach(x=>x.setAttribute('aria-checked',x.dataset.f==='open'));placeThumb()}
+  closeSheet();renderAll()};
+(()=>{let y0=null;const s=$('#addSheet'),g=s.querySelector('.grab');
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;s.style.transition='none';g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(y0!=null)s.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
+  g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(d>120)closeSheet()});
+})();
+
+/* action sheet */
+let asOpen=false;
+function closeAS(){asOpen=false;$('#asheet').classList.remove('show');$('#asOverlay').classList.remove('show');$('#asheet').setAttribute('aria-hidden','true')}
+function actionSheet(title,body,label,yes){
+  $('#asTitle').textContent=title;$('#asBody').textContent=body;$('#asYes').textContent=label;
+  $('#asYes').onclick=()=>{closeAS();yes()};
+  asOpen=true;$('#asOverlay').classList.add('show');$('#asheet').classList.add('show');$('#asheet').setAttribute('aria-hidden','false');setTimeout(()=>$('#asNo').focus(),50)}
+$('#asNo').onclick=closeAS;$('#asOverlay').onclick=closeAS;
+
+/* detail */
+const cur=()=>tasks.find(t=>t.id===route.id);
+function renderDetail(){
+  const t=cur();if(!t){location.hash='#/'+origin;return}
+  if(document.activeElement!==$('#dTitle'))$('#dTitle').value=t.title;
+  if(document.activeElement!==$('#dNote'))$('#dNote').value=t.note;
+  $('#dPrio').checked=t.prio;fillSelect($('#dDue'),keyFromDue(t.due),t.due);
+  $('#dToggle').textContent=t.done?'未完了に戻す':'完了にする';
+}
+$('#dTitle').oninput=e=>{const t=cur(),v=e.target.value.trim();if(t&&v){t.title=v;persist()}};
+$('#dTitle').onblur=renderAll;
+$('#dNote').oninput=e=>{const t=cur();if(t){t.note=e.target.value;persist()}};
+$('#dPrio').onchange=e=>{const t=cur();if(t){t.prio=e.target.checked;persist();renderTasks();renderToday()}};
+$('#dDue').onchange=e=>{const t=cur();if(t&&e.target.value!=='custom'){t.due=dueFromKey(e.target.value);persist();renderTasks();renderToday();renderBadges()}};
+$('#dToggle').onclick=()=>{const t=cur();if(t)toggle(t.id)};
+$('#dDelete').onclick=()=>{const t=cur();if(!t)return;
+  actionSheet('このタスクを削除しますか？',`「${t.title}」`,'タスクを削除',()=>{const id=t.id;location.hash='#/'+origin;setTimeout(()=>remove(id),60)})};
+
+/* settings */
+$('#swDark').onchange=e=>{settings.dark=e.target.checked;save(SKEY,settings);applyTheme()};
+$('#swSink').checked=settings.sink;
+$('#swSink').onchange=e=>{settings.sink=e.target.checked;save(SKEY,settings);renderTasks()};
+$('#clearDone').onclick=()=>{const n=tasks.filter(t=>t.done).length;if(!n){capsule('完了したタスクはありません');return}
+  actionSheet('完了したタスクを削除しますか？',`${n}件のタスクが削除されます。`,`${n}件を削除`,()=>{const old=tasks;tasks=tasks.filter(t=>!t.done);persist();renderAll();
+    capsule(`${n}件削除しました`,()=>{tasks=old;persist();renderAll()})})};
+$('#resetAll').onclick=()=>actionSheet('サンプルデータに戻しますか？','今あるタスクはすべて置き換わります。','サンプルデータに戻す',()=>{tasks=sample();persist();renderAll()});
+
+/* routing: detail is pushed inside the current tab; the tab bar stays visible (HIG) */
+let route={v:'tasks'},origin='tasks',cameFromList=false;
+const TITLES={tasks:'タスク',today:'今日'};
+function parse(){const h=location.hash.replace(/^#\/?/,'').split('/');
+  if(h[0]==='task'&&h[1])return{v:'detail',id:h[1]};return{v:['tasks','today','settings'].includes(h[0])?h[0]:'tasks'}}
+function go(){
+  const prev=route;route=parse();
+  cameFromList=route.v==='detail'&&prev.v===origin&&prev!==route;
+  if(route.v!=='detail')origin=route.v==='settings'?origin:route.v;
+  $$('.view').forEach(v=>v.classList.remove('active','push-in','pop-in'));
+  const el=$('#v-'+route.v);el.classList.add('active');
+  if(route.v==='detail'&&prev.v!=='detail')el.classList.add('push-in');
+  else if(prev.v==='detail'&&route.v===origin)el.classList.add('pop-in');
+  const tab=route.v==='detail'?origin:route.v;
+  $$('.tabbar a').forEach(a=>{if(a.dataset.v===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#backLabel').textContent=TITLES[origin]||'戻る';$('#backBtn').href='#/'+origin;
+  closeSwipes();closeMenu();
+  if(route.v==='detail')renderDetail();
+  window.scrollTo(0,0);onScroll();
+}
+$('#backBtn').onclick=e=>{if(cameFromList){e.preventDefault();history.back()}};
+function onScroll(){$$('.view.active .navbar').forEach(n=>n.classList.toggle('solid',scrollY>40))}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('hashchange',go);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeMenu();if(asOpen)closeAS();else if($('#addSheet').classList.contains('show'))closeSheet()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+fillSelect($('#aDue'),'today');applyTheme();renderAll();go();
+})();
+</script>
+</body>
+</html>
